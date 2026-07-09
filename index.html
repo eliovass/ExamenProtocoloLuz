@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen: Protocolo de Prevención de Violencia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .question-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .option {
+            transition: all 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        
+        .option:hover {
+            background-color: #f8fafc;
+        }
+        
+        .correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+        }
+        
+        .incorrect {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-800">
+    <div class="max-w-4xl mx-auto min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-white border-b sticky top-0 z-50 shadow-sm">
+            <div class="px-6 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-yellow-400 rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-inner">🛡️</div>
+                    <div>
+                        <h1 class="title-font text-2xl font-semibold tracking-tight">Protocolo de Prevención</h1>
+                        <p class="text-sm text-zinc-500">Autoevaluación • 30 preguntas</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div id="progress-container" class="hidden items-center gap-2 text-sm font-medium">
+                        <span class="text-zinc-500">Progreso:</span>
+                        <span id="answered-count" class="font-semibold text-yellow-600">0</span>
+                        <span class="text-zinc-400">/ 30</span>
+                    </div>
+                    <button onclick="restartExam()" 
+                            class="px-5 py-2.5 text-sm font-medium text-zinc-600 hover:text-zinc-800 hover:bg-zinc-100 rounded-2xl flex items-center gap-2 transition">
+                        <i class="fas fa-redo"></i>
+                        <span>Reiniciar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 p-6">
+            <!-- Intro -->
+            <div id="intro-screen" class="max-w-2xl mx-auto text-center py-12">
+                <div class="inline-flex items-center gap-2 bg-yellow-100 text-yellow-700 px-4 py-2 rounded-3xl text-sm font-medium mb-6">
+                    <i class="fas fa-graduation-cap"></i>
+                    EVALUACIÓN FORMATIVA
+                </div>
+                <h2 class="text-4xl title-font font-semibold tracking-tighter mb-4">Protocolo de Prevención, Actuación y Denuncia</h2>
+                <p class="text-zinc-600 text-lg mb-8">Violencia Física, Psicológica y Sexual en Unidades Educativas</p>
+                
+                <button onclick="startExam()" 
+                        class="bg-zinc-900 hover:bg-black text-white px-10 py-5 rounded-3xl text-lg font-semibold flex items-center gap-3 mx-auto group">
+                    COMENZAR EXAMEN
+                    <i class="fas fa-arrow-right group-active:translate-x-1 transition"></i>
+                </button>
+            </div>
+
+            <!-- Exam Container -->
+            <div id="exam-container" class="hidden">
+                <div id="questions-list" class="space-y-8"></div>
+
+                <!-- Submit Button -->
+                <div class="mt-12 flex justify-center pb-10">
+                    <button onclick="submitExam()" 
+                            id="submit-btn"
+                            class="bg-yellow-400 hover:bg-yellow-500 active:scale-95 text-zinc-900 px-12 py-6 rounded-3xl text-xl font-semibold shadow-xl shadow-yellow-400/30 flex items-center gap-3 transition-all">
+                        <span>FINALIZAR EXAMEN Y VER RESULTADOS</span>
+                        <i class="fas fa-check-circle"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="hidden">
+                <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-xl p-10">
+                    <div class="text-center mb-10">
+                        <div id="score-circle" 
+                             class="w-52 h-52 mx-auto rounded-full border-8 border-yellow-400 flex items-center justify-center relative">
+                            <div class="text-center">
+                                <div id="score-main" class="text-7xl font-bold title-font text-yellow-600">0</div>
+                                <div class="text-sm tracking-widest uppercase text-zinc-400">PUNTAJE</div>
+                                <div id="percentage" class="text-4xl font-semibold text-emerald-600 mt-2">100%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6 text-center mb-10">
+                        <div class="bg-emerald-50 rounded-2xl p-6">
+                            <div class="text-emerald-600 text-5xl font-semibold" id="correct-count">0</div>
+                            <div class="text-emerald-600 text-sm font-medium">Correctas</div>
+                        </div>
+                        <div class="bg-red-50 rounded-2xl p-6">
+                            <div class="text-red-500 text-5xl font-semibold" id="incorrect-count">0</div>
+                            <div class="text-red-500 text-sm font-medium">Incorrectas</div>
+                        </div>
+                    </div>
+
+                    <div id="feedback-message" class="text-center text-lg font-medium py-5 px-8 rounded-2xl mb-8"></div>
+
+                    <button onclick="restartExam()" 
+                            class="w-full py-5 bg-zinc-900 text-white rounded-3xl text-lg font-semibold flex items-center justify-center gap-2 hover:bg-black transition">
+                        <i class="fas fa-redo"></i>
+                        REALIZAR EL EXAMEN NUEVAMENTE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [ /* ... mismo array de preguntas ... */ 
+            {id:1,question:"Respecto al objeto del Protocolo, ¿cuál de las siguientes afirmaciones es la más precisa?",options:["A. Regular únicamente la denuncia de delitos sexuales cometidos por docentes contra estudiantes.","B. Establecer procedimientos para prevenir, actuar, denunciar y proteger a las víctimas de violencia física, psicológica y sexual ejercida por cualquier miembro adulto de la comunidad educativa hacia estudiantes.","C. Regular exclusivamente los procedimientos disciplinarios administrativos dentro del Sistema Educativo Plurinacional.","D. Definir mecanismos para resolver conflictos entre estudiantes mediante conciliación obligatoria."],correct:1},
+            {id:2,question:"¿Cuál de los siguientes principios NO forma parte de los principios rectores del Protocolo?",options:["A. Cultura de paz.","B. Corresponsabilidad de la comunidad educativa.","C. Presunción de inocencia del denunciado como principio rector del protocolo.","D. Prioridad absoluta y atención preferente."],correct:2},
+            {id:3,question:"Un maestro evita denunciar reiteradas agresiones físicas entre un funcionario administrativo y un estudiante, argumentando que \"no existen pruebas suficientes\". Según el Protocolo, esta conducta constituye principalmente:",options:["A. Violencia psicológica.","B. Violencia física indirecta.","C. Violencia por omisión o negligencia.","D. Una falta administrativa sin relación con la violencia."],correct:2},
+            {id:4,question:"¿Cuál de las siguientes situaciones NO constituye violencia psicológica según el Protocolo?",options:["A. Amenazas y chantajes.","B. Difusión de rumores para desprestigiar a un estudiante.","C. Golpear deliberadamente a un estudiante utilizando un objeto contundente.","D. Manipulación emocional destinada a disminuir la autoestima."],correct:2},
+            {id:5,question:"Un director organiza un grupo oficial de WhatsApp para actividades pedagógicas... Según el Protocolo, la conducta del docente:",options:["A. Está permitida porque el motivo es pedagógico.","B. Está permitida si la estudiante responde voluntariamente.","C. Contraviene el Protocolo aunque exista un grupo institucional autorizado.","D. Es válida únicamente si ocurre fuera del horario escolar."],correct:2},
+            {id:6,question:"¿Cuál de las siguientes situaciones representa un ejemplo claro de violencia sexual conforme al Protocolo?",options:["A. Obligar a un estudiante a permanecer después de clases para terminar una tarea.","B. Realizar comentarios con contenido sexual acerca del cuerpo de una estudiante.","C. Asignar tareas escolares adicionales por bajo rendimiento.","D. Suspender temporalmente una actividad recreativa."],correct:1},
+            {id:7,question:"¿Cuál de los siguientes factores NO aparece mencionado por el Protocolo como agravante en delitos sexuales?",options:["A. Que el autor sea responsable de la educación de la víctima.","B. Que el delito sea cometido por dos o más personas.","C. Que la víctima obtenga posteriormente apoyo psicológico.","D. Que la víctima tenga discapacidad."],correct:2},
+            {id:8,question:"Según el Protocolo, una de las principales dificultades para detectar la violencia psicológica consiste en que:",options:["A. Siempre requiere una denuncia judicial previa.","B. Generalmente deja lesiones físicas visibles.","C. Muchas veces no presenta evidencias físicas fácilmente identificables.","D. Solo puede ser detectada mediante evaluaciones médicas especializadas."],correct:2},
+            {id:9,question:"Durante un recreo, un portero observa a una persona desconocida intentando ingresar... ¿Cuál debe ser su actuación?",options:["A. Permitir el ingreso porque el visitante afirma ser familiar.","B. Permitir el ingreso únicamente si el estudiante lo autoriza.","C. Impedir el acceso a esos espacios y reportar la situación conforme a las normas institucionales.","D. Delegar el control a cualquier otra persona disponible."],correct:2},
+            {id:10,question:"Una maestra cita individualmente a un estudiante en su domicilio... De acuerdo con el Protocolo, esta conducta:",options:["A. Está permitida con autorización verbal del estudiante.","B. Está permitida cuando existe consentimiento de los padres.","C. Contraviene expresamente el Protocolo, ya que las actividades no deben desarrollarse en domicilios particulares del docente o del estudiante.","D. Es recomendable cuando busca mejorar el rendimiento escolar."],correct:2},
+            {id:11,question:"Una estudiante comunica a una maestra que un familiar la ha sometido a violencia sexual... ¿Cuál es la actuación más adecuada?",options:["A. Respetar su decisión y mantener absoluta confidencialidad.","B. Esperar a que los padres presenten la denuncia.","C. Activar inmediatamente la ruta de actuación y denuncia ante las instancias competentes, priorizando la protección de la estudiante.","D. Solicitar primero autorización escrita de la familia."],correct:2},
+            {id:12,question:"¿Cuál de las siguientes acciones corresponde específicamente al Ministerio de Educación?",options:["A. Supervisar diariamente las aulas de cada unidad educativa.","B. Consolidar anualmente la información de casos de violencia remitida por Direcciones Departamentales y Distritales para formular políticas de prevención.","C. Elaborar los horarios de ingreso de estudiantes.","D. Autorizar actividades extracurriculares de cada establecimiento."],correct:1},
+            {id:13,question:"¿Cuál es una responsabilidad propia de la Directora o Director Departamental de Educación?",options:["A. Permanecer de turno en la puerta de ingreso.","B. Garantizar que las unidades educativas cuenten con un Plan de Convivencia Armónica y Pacífica.","C. Realizar únicamente funciones administrativas.","D. Autorizar comunicaciones privadas entre docentes y estudiantes."],correct:1},
+            {id:14,question:"¿Qué responsabilidad corresponde principalmente al Director Distrital Educativo?",options:["A. Supervisar el funcionamiento de las unidades educativas para reducir riesgos de violencia.","B. Elaborar el Código Penal.","C. Designar docentes de aula.","D. Emitir sentencias judiciales."],correct:0},
+            {id:15,question:"Según el Protocolo, ¿cuál de las siguientes medidas preventivas fortalece directamente la autoprotección de niñas, niños y adolescentes?",options:["A. Enseñar obediencia absoluta hacia cualquier adulto.","B. Enseñar que su cuerpo es privado, reconocer partes íntimas y diferenciar caricias apropiadas e inapropiadas.","C. Evitar toda conversación sobre sexualidad.","D. Limitar la participación estudiantil en decisiones escolares."],correct:1},
+            {id:16,question:"Un docente observa una discusión entre dos estudiantes... Según el Protocolo, esta actuación es:",options:["A. Correcta, porque fortalece la autonomía.","B. Incorrecta, ya que el docente debe intervenir oportunamente para detener el ciclo de violencia y promover la resolución pacífica del conflicto.","C. Obligatoria cuando no existe agresión física.","D. Aceptable únicamente durante el recreo."],correct:1},
+            {id:17,question:"¿Cuál de las siguientes acciones está expresamente prohibida para directoras o directores de unidades educativas?",options:["A. Organizar campañas de prevención.","B. Promover proyectos sociocomunitarios.","C. Permitir comunicaciones individuales entre docentes y estudiantes mediante redes sociales o mensajería privada.","D. Socializar el protocolo con la comunidad educativa."],correct:2},
+            {id:18,question:"Respecto al personal administrativo y de apoyo, ¿qué obligación establece expresamente el Protocolo?",options:["A. Permanecer a solas con estudiantes cuando sea necesario.","B. Delegar el control de ingreso a cualquier persona disponible.","C. Reportar inmediatamente a la dirección cualquier situación de riesgo observada.","D. Autorizar el ingreso libre de visitantes."],correct:2},
+            {id:19,question:"¿Cuál de las siguientes conductas constituye una obligación específica de las maestras y los maestros?",options:["A. Realizar tutorías individuales en su domicilio.","B. Programar reuniones privadas con estudiantes mediante redes sociales.","C. Integrar contenidos de prevención de violencia y convivencia pacífica dentro de los procesos pedagógicos.","D. Permitir que los conflictos entre estudiantes evolucionen sin intervención."],correct:2},
+            {id:20,question:"Una unidad educativa implementa las siguientes medidas... ¿Cuál de las siguientes afirmaciones es correcta?",options:["A. Solo las medidas 1 y 3 forman parte de la prevención.","B. Únicamente la capacitación docente constituye prevención.","C. Todas las medidas forman parte de la estrategia integral de prevención prevista por el Protocolo.","D. Ninguna corresponde al ámbito preventivo porque todas son posteriores a la denuncia."],correct:2},
+            {id:21,question:"Durante una reunión pedagógica, un docente propone que... De acuerdo con el Protocolo, esta afirmación es:",options:["A. Correcta, porque toda denuncia debe presumirse falsa hasta demostrar lo contrario.","B. Correcta únicamente cuando el presunto agresor pertenece al personal docente.","C. Incorrecta, porque el Protocolo establece que debe creerse el relato de la niña, niño o adolescente y no culpabilizarlo.","D. Correcta únicamente cuando la denuncia ocurre fuera de la unidad educativa."],correct:2},
+            {id:22,question:"¿Cuál de los siguientes escenarios representa mejor el enfoque preventivo integral promovido por el Protocolo?",options:["A. Incrementar únicamente las sanciones disciplinarias.","B. Instalar cámaras de seguridad como única medida preventiva.","C. Combinar infraestructura segura, capacitación, participación estudiantil, Plan de Convivencia y articulación con otras instituciones.","D. Esperar la denuncia para iniciar acciones institucionales."],correct:2},
+            {id:23,question:"Respecto a las consecuencias de la violencia, ¿cuál de las siguientes afirmaciones es correcta?",options:["A. La violencia física rara vez produce consecuencias psicológicas.","B. La violencia sexual deja únicamente consecuencias emocionales temporales.","C. Las consecuencias pueden manifestarse a corto, mediano y largo plazo, afectando las dimensiones emocional, cognitiva y conductual.","D. Solo la violencia reiterada produce consecuencias permanentes."],correct:2},
+            {id:24,question:"¿Cuál de las siguientes acciones NO corresponde a una medida general de prevención?",options:["A. Promover habilidades para la resolución pacífica de conflictos.","B. Fortalecer la autoestima de niñas, niños y adolescentes.","C. Enseñar obediencia absoluta hacia toda autoridad adulta.","D. Promover el respeto por la diversidad y los derechos humanos."],correct:2},
+            {id:25,question:"Un director decide impedir el ingreso a clases de estudiantes que llegan cinco minutos tarde... Según el Protocolo, esta decisión:",options:["A. Es obligatoria para mantener el orden.","B. Depende únicamente del reglamento interno.","C. Contraviene expresamente el Protocolo, que prohíbe restringir el ingreso por llegar fuera del horario u otra situación similar.","D. Es válida únicamente en establecimientos privados."],correct:2},
+            {id:26,question:"Respecto a las comunicaciones entre docentes y estudiantes...",options:["A. Toda comunicación mediante redes sociales está prohibida.","B. Se permiten únicamente mensajes privados.","C. La comunicación puede realizarse mediante canales institucionales autorizados, evitando comunicaciones individuales entre docentes y estudiantes.","D. La comunicación queda a criterio exclusivo del docente."],correct:2},
+            {id:27,question:"¿Cuál de los siguientes ejemplos constituye una medida de detección temprana de violencia?",options:["A. Esperar que la víctima presente una denuncia escrita.","B. Observar cambios emocionales, conductuales y físicos que puedan indicar una situación de violencia.","C. Solicitar únicamente certificados médicos.","D. Investigar solamente cuando exista sentencia judicial."],correct:1},
+            {id:28,question:"Una directora organiza todas las actividades extracurriculares... Esta actuación:",options:["A. Es innecesaria porque basta la autorización del docente.","B. Constituye una medida preventiva prevista por el Protocolo.","C. Limita la autonomía docente y debe evitarse.","D. Solo aplica para educación secundaria."],correct:1},
+            {id:29,question:"¿Cuál de los siguientes actores tiene la obligación de informar inmediatamente cualquier situación de riesgo?",options:["A. Solamente la directora.","B. Únicamente las madres y padres.","C. El personal administrativo y auxiliar.","D. Exclusivamente la Defensoría de la Niñez y Adolescencia."],correct:2},
+            {id:30,question:"Un evaluador afirma: \"La prevención de la violencia corresponde únicamente a la dirección...\" De acuerdo con el Protocolo, esta afirmación es:",options:["A. Correcta.","B. Correcta únicamente en unidades educativas fiscales.","C. Incorrecta, porque la prevención constituye una responsabilidad compartida por toda la comunidad educativa.","D. Correcta cuando no existe un Plan de Convivencia."],correct:2}
+        ]
+
+        let userAnswers = new Array(questions.length).fill(null)
+        let examSubmitted = false
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-list')
+            container.innerHTML = ''
+
+            questions.forEach((q, index) => {
+                let html = `
+                    <div class="question-card bg-white border border-zinc-200 rounded-3xl p-8" id="q-${q.id}">
+                        <div class="flex gap-4">
+                            <div class="w-9 h-9 bg-yellow-100 text-yellow-700 rounded-2xl flex items-center justify-center font-bold flex-shrink-0 text-lg">${q.id}</div>
+                            <div class="flex-1">
+                                <p class="font-medium leading-relaxed text-[17px]">${q.question}</p>
+                                <div class="mt-6 space-y-3" id="options-${q.id}">
+                `
+
+                q.options.forEach((option, optIndex) => {
+                    html += `
+                        <label class="option flex items-start gap-4 p-5 rounded-2xl border border-transparent cursor-pointer">
+                            <input type="radio" name="q${q.id}" value="${optIndex}" 
+                                   onchange="saveAnswer(${index}, ${optIndex})"
+                                   class="mt-1 accent-yellow-500 w-5 h-5">
+                            <span class="text-base leading-relaxed">${option}</span>
+                        </label>
+                    `
+                })
+
+                html += `</div></div></div></div>`
+                container.innerHTML += html
+            })
+        }
+
+        function saveAnswer(questionIndex, optionIndex) {
+            userAnswers[questionIndex] = optionIndex
+            updateProgress()
+        }
+
+        function updateProgress() {
+            const answered = userAnswers.filter(a => a !== null).length
+            document.getElementById('answered-count').textContent = answered
+        }
+
+        function startExam() {
+            document.getElementById('intro-screen').classList.add('hidden')
+            document.getElementById('exam-container').classList.remove('hidden')
+            document.getElementById('progress-container').classList.remove('hidden')
+            renderQuestions()
+            updateProgress()
+        }
+
+        function submitExam() {
+            if (examSubmitted) return
+
+            const unanswered = userAnswers.filter(a => a === null).length
+            if (unanswered > 0 && !confirm(`Tienes ${unanswered} preguntas sin responder.\n¿Deseas finalizar el examen de todos modos?`)) {
+                return
+            }
+
+            examSubmitted = true
+            showResults()
+        }
+
+        function showResults() {
+            document.getElementById('exam-container').classList.add('hidden')
+            const resultsScreen = document.getElementById('results-screen')
+            resultsScreen.classList.remove('hidden')
+
+            let correctCount = 0
+
+            questions.forEach((q, index) => {
+                const userAnswer = userAnswers[index]
+                if (userAnswer === q.correct) correctCount++
+
+                const card = document.getElementById(`q-${q.id}`)
+                if (card) {
+                    const labels = card.querySelectorAll('label')
+                    labels.forEach((label, i) => {
+                        const input = label.querySelector('input')
+                        if (input) input.disabled = true
+
+                        if (i === q.correct) {
+                            label.classList.add('correct')
+                        }
+                        if (i === userAnswer && userAnswer !== q.correct) {
+                            label.classList.add('incorrect')
+                        }
+                    })
+                }
+            })
+
+            const percentage = Math.round((correctCount / questions.length) * 100)
+
+            document.getElementById('score-main').textContent = correctCount
+            document.getElementById('percentage').textContent = `${percentage}%`
+            document.getElementById('correct-count').textContent = correctCount
+            document.getElementById('incorrect-count').textContent = questions.length - correctCount
+
+            const feedback = document.getElementById('feedback-message')
+            if (percentage >= 90) {
+                feedback.innerHTML = `¡Excelente desempeño! Dominas el Protocolo. 🌟`
+                feedback.className = "text-center text-lg font-medium py-5 px-8 bg-emerald-50 text-emerald-700 rounded-2xl mb-8"
+            } else if (percentage >= 70) {
+                feedback.innerHTML = `¡Muy bien! Buen conocimiento del Protocolo.`
+                feedback.className = "text-center text-lg font-medium py-5 px-8 bg-yellow-50 text-yellow-700 rounded-2xl mb-8"
+            } else {
+                feedback.innerHTML = `Te recomendamos repasar el Protocolo para fortalecer tus conocimientos.`
+                feedback.className = "text-center text-lg font-medium py-5 px-8 bg-red-50 text-red-700 rounded-2xl mb-8"
+            }
+        }
+
+        function restartExam() {
+            if (!confirm('¿Deseas reiniciar el examen? Se perderán todas las respuestas actuales.')) return
+
+            userAnswers = new Array(questions.length).fill(null)
+            examSubmitted = false
+
+            document.getElementById('results-screen').classList.add('hidden')
+            document.getElementById('exam-container').classList.add('hidden')
+            document.getElementById('intro-screen').classList.remove('hidden')
+            document.getElementById('progress-container').classList.add('hidden')
+        }
+
+        // Inicialización
+        window.onload = () => {
+            console.log('%c✅ Examen interactivo cargado y corregido correctamente', 'color:#eab308; font-weight:bold')
+        }
+    </script>
+</body>
+</html>
